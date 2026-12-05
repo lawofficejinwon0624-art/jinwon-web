@@ -1,6 +1,11 @@
+const configuredUrl = new URL(process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.jinwonlaw.co.kr");
+if (!['http:', 'https:'].includes(configuredUrl.protocol) || configuredUrl.username || configuredUrl.password) {
+  throw new Error('NEXT_PUBLIC_SITE_URL must be an HTTP(S) site URL without credentials');
+}
+
 export const site = {
-  /** 사이트 주소 — .env의 NEXT_PUBLIC_SITE_URL (끝에 / 없이) */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.jinwonlaw.co.kr",
+  /** Canonical origin shared by metadata, sitemap, robots and RSS. */
+  url: configuredUrl.origin,
   name: "법률사무소 진원",
   nameEn: "JINWON LAW FIRM",
   slogan: "진실의 근원에서, 최선의 결과",

@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import {columnCardAlt} from '@/lib/column-media';
 import Link from 'next/link';
 import {categories,columnDate,coverImage,getHomepageColumns,type Column} from '@/lib/columns';
 
@@ -13,7 +14,7 @@ export default async function ColumnsPreview(){
       {articles.map(article=><article key={article.id} className="border-t border-hairline pt-6">
         <Link href={'/columns/'+article.slug} className="group block">
           <div className="mb-5 aspect-[16/9] overflow-hidden rounded-sm bg-canvas-deep">
-            <Image src={coverImage(article)} alt={article.cardTitle||article.title} width={640} height={360} sizes="(max-width:767px) 100vw, 370px" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"/>
+            <Image src={coverImage(article)} alt={columnCardAlt(article)} width={640} height={360} sizes="(max-width:767px) 100vw, 370px" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"/>
           </div>
           <div className="mb-3 flex items-center justify-between gap-3 text-[11px] text-mute">
             <span>{categories[article.category]}</span><time dateTime={article.publishedAt}>{columnDate(article.publishedAt)}</time>

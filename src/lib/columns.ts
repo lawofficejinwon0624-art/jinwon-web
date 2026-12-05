@@ -13,6 +13,19 @@ export async function getHomepageColumns():Promise<Column[]>{
  return ((await res.json()) as ColumnList).items.slice(0,3);
 }
 export async function getColumnSitemap():Promise<{slug:string;modifiedAt:string}[]>{return read('/sitemap');}
+// Use the same published-only manifest as the sitemap, not the 12-item UI page.
+// Limit concurrent HQ requests; a transient error must not yield a partial feed.
+export async function getAllPublishedColumns():Promise<Column[]>{
+ const manifest=await getColumnSitemap();
+ const slugs=[...new Set(manifest.map(column=>column.slug))];
+ const articles:Column[]=[];
+ for(let offset=0;offset<slugs.length;offset+=5){
+  const batch=await Promise.all(slugs.slice(offset,offset+5).map(slug=>getColumn(slug)));
+  // A column can be unpublished between the manifest and detail requests.
+  articles.push(...batch.filter((article):article is Column=>article!==null));
+ }
+ return articles.sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt)||a.slug.localeCompare(b.slug));
+}
 export function coverImage(a:Pick<Column,'cover'|'category'|'coverImage'>){if(a.coverImage&&/^\/images\/columns\/[a-z0-9][a-z0-9-]{0,100}\.(?:webp|png|jpg)$/.test(a.coverImage))return a.coverImage;const kind=a.cover||a.category;return kind==='traffic'?'/images/columns/traffic-road.webp':kind==='industrial'?'/images/columns/industrial-worker.webp':kind==='insurance'?'/images/columns/medical-records.webp':'/images/columns/consultation-documents.webp';}
 export function cardImage(a:Pick<Column,'slug'|'modifiedAt'>){return '/columns/'+encodeURIComponent(a.slug)+'/card.png?v='+encodeURIComponent(a.modifiedAt);}
 export function columnDate(value:string){return new Date(value).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});}

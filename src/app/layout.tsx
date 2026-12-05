@@ -45,6 +45,9 @@ const SOCIAL_TITLE = `${site.name} — 당신의 목소리에 귀 기울입니�
 const SOCIAL_DESCRIPTION =
   "사건은 기다려주지 않습니다. 교통사고 사망·중상해, 산재·근재, 보험분쟁 — 현장확인 즉시 대응하는 법률사무소 진원. 24시간 상담 1551-4308.";
 
+const naverVerification=process.env.NAVER_SITE_VERIFICATION?.trim();
+const googleVerification=process.env.GOOGLE_SITE_VERIFICATION?.trim();
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
@@ -104,11 +107,11 @@ export const metadata: Metadata = {
   },
   // 검색엔진 소유 확인 코드 — .env에서 읽음. 값이 비어 있으면 태그를 넣지 않음
   verification: {
-    ...(process.env.GOOGLE_SITE_VERIFICATION && {
-      google: process.env.GOOGLE_SITE_VERIFICATION,
+    ...(googleVerification && {
+      google: googleVerification,
     }),
-    ...(process.env.NAVER_SITE_VERIFICATION && {
-      other: { "naver-site-verification": process.env.NAVER_SITE_VERIFICATION },
+    ...(naverVerification && {
+      other: { "naver-site-verification": naverVerification },
     }),
   },
   formatDetection: { telephone: true, address: true },

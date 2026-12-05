@@ -7,7 +7,9 @@
     "build": "next build --webpack",
     "start": "next start",
     "test:questions": "node --test tests/questions.test.mjs",
-    "check:questions": "node scripts/check-public-questions.mjs"
+    "check:questions": "node scripts/check-public-questions.mjs",
+    "test:seo": "node --test tests/column-seo.test.mjs",
+    "check:seo": "node scripts/check-column-seo.mjs"
   },
   "dependencies": {
     "next": "^16.4.6",
