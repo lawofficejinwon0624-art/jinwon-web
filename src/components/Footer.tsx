@@ -26,7 +26,7 @@ export default function Footer() {
             <div className="mb-4 flex items-center gap-3">
               <Image
                 src="/images/logo-emblem.webp"
-                alt=""
+                alt="법률사무소 진원 로고"
                 width={40}
                 height={40}
                 className="h-10 w-10 object-contain"

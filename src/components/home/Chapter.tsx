@@ -20,6 +20,7 @@ export type ChapterProps = {
   href: string;
   /** 이미지 경로. 주어지면 캔버스 대신 이 이미지를 쓴다 (4:5) */
   image?: string;
+  imageAlt?: string;
   /** 배경이 있는 정물 이미지를 챕터 배경으로 부드럽게 연결한다. */
   imageFade?: boolean;
 };
@@ -36,6 +37,7 @@ export default function Chapter({
   result,
   href,
   image,
+  imageAlt,
   imageFade = false,
 }: ChapterProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -112,8 +114,8 @@ export default function Chapter({
                 />
                 <img
                   src={image}
-                  alt=""
-                  aria-hidden
+                  alt={imageAlt || ''}
+                  aria-hidden={imageAlt ? undefined : true}
                   loading="lazy"
                   decoding="async"
                   className="absolute inset-0 h-full w-full object-contain"

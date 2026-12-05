@@ -7,6 +7,8 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const columns = await getColumnSitemap();
+  const latestColumnUpdate = columns.reduce<string | undefined>((latest, column) =>
+    !latest || column.modifiedAt > latest ? column.modifiedAt : latest, undefined);
   const pages: { path: string; priority: number; freq: "daily" | "weekly" | "monthly" }[] = [
     { path: "", priority: 1, freq: "daily" },
     { path: "/consult", priority: 0.9, freq: "weekly" },
@@ -23,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${site.url}${p.path}`,
       changeFrequency: p.freq,
       priority: p.priority,
+      ...(p.path === "/columns" && latestColumnUpdate ? { lastModified: latestColumnUpdate } : {}),
     })),
     ...members.map((m) => ({
       url: `${site.url}/members/${m.slug}`,
@@ -38,6 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...columns.map((column) => ({
       url: `${site.url}/columns/${encodeURIComponent(column.slug)}`,
       lastModified: column.modifiedAt,
+      images: [`${site.url}/columns/${encodeURIComponent(column.slug)}/card.png?v=${encodeURIComponent(column.modifiedAt)}`],
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),

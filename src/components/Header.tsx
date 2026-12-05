@@ -40,10 +40,10 @@ export default function Header() {
         }`}
       >
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-5 md:h-[72px] md:px-8">
-          <Link href="/" className="group flex items-center gap-2 sm:gap-3">
+          <Link href="/" aria-label="법률사무소 진원 홈" className="group flex items-center gap-2 sm:gap-3">
             <Image
               src="/images/logo-emblem.webp"
-              alt=""
+              alt="법률사무소 진원 로고"
               width={36}
               height={36}
               priority

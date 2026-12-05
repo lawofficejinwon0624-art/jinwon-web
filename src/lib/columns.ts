@@ -6,6 +6,12 @@ const origin=process.env.HQ_CONTENT_ORIGIN||'https://jinwon-marketing-hq.vercel.
 async function read(path:string){const res=await fetch(`${origin}/api/columns${path}`,{cache:'no-store',signal:AbortSignal.timeout(12000)});if(res.status===404)return null;if(!res.ok)throw new Error('COLUMN_SERVICE_UNAVAILABLE');return res.json();}
 export const getColumn=cache(async(slug:string):Promise<Column|null>=>read('/public/'+encodeURIComponent(slug)));
 export async function getColumns(page=1,category=''):Promise<ColumnList>{return read(`/public?page=${page}&category=${encodeURIComponent(category)}`);}
+// Keep the homepage statically cached; article and listing requests remain live.
+export async function getHomepageColumns():Promise<Column[]>{
+ const res=await fetch(`${origin}/api/columns/public?page=1&category=`,{next:{revalidate:300},signal:AbortSignal.timeout(5000)});
+ if(!res.ok)throw new Error('COLUMN_SERVICE_UNAVAILABLE');
+ return ((await res.json()) as ColumnList).items.slice(0,3);
+}
 export async function getColumnSitemap():Promise<{slug:string;modifiedAt:string}[]>{return read('/sitemap');}
 export function coverImage(a:Pick<Column,'cover'|'category'|'coverImage'>){if(a.coverImage&&/^\/images\/columns\/[a-z0-9][a-z0-9-]{0,100}\.(?:webp|png|jpg)$/.test(a.coverImage))return a.coverImage;const kind=a.cover||a.category;return kind==='traffic'?'/images/columns/traffic-road.webp':kind==='industrial'?'/images/columns/industrial-worker.webp':kind==='insurance'?'/images/columns/medical-records.webp':'/images/columns/consultation-documents.webp';}
 export function cardImage(a:Pick<Column,'slug'|'modifiedAt'>){return '/columns/'+encodeURIComponent(a.slug)+'/card.png?v='+encodeURIComponent(a.modifiedAt);}
